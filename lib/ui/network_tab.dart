@@ -297,7 +297,7 @@ class _EdgeTable extends StatelessWidget {
           decoration: BoxDecoration(
             border: Border(
               top: const BorderSide(color: Color(0xFFEEF0F3)),
-              left: BorderSide(color: selected ? Ui.accent : Colors.transparent, width: 3),
+              left: BorderSide(color: selected ? Ui.highlight : Colors.transparent, width: 3),
             ),
           ),
           child: Row(
@@ -314,10 +314,15 @@ class _EdgeTable extends StatelessWidget {
     final arrow = arrows.length == 1 ? arrows.single : (net.directed ? '→' : '↔');
     return Column(
       children: [
-        row([
-          cell('${t('ui.net.from')} $arrow ${t('ui.net.to')}', flex: 5, bold: true, color: Ui.textSecondary),
-          for (final f in fields) cell(t(f.label), right: true, bold: true, color: Ui.textSecondary),
-        ], background: Ui.surfaceAlt),
+        row(
+          [
+            cell('${t('ui.net.from')} $arrow ${t('ui.net.to')}', flex: 5, bold: true, color: Ui.textSecondary),
+            for (final f in fields) cell(t(f.label), right: true, bold: true, color: Ui.textSecondary),
+            // a tap on the header removes the highlight of the edge - as in the tables of the solution
+          ],
+          background: Ui.surfaceAlt,
+          onTap: s.clearHighlights,
+        ),
         if (edges.isEmpty)
           Padding(
             padding: const EdgeInsets.all(12),
@@ -330,11 +335,16 @@ class _EdgeTable extends StatelessWidget {
             selected: i == s.selectedEdge,
             child: row(
               [
-                cell('${name(e.from)} ${e.arrowIn(net)} ${name(e.to)}', flex: 5, bold: i == s.selectedEdge),
+                cell(
+                  '${name(e.from)} ${e.arrowIn(net)} ${name(e.to)}',
+                  flex: 5,
+                  bold: i == s.selectedEdge,
+                  color: i == s.selectedEdge ? Ui.highlight : null,
+                ),
                 for (final f in fields) cell(value(e[f.key], f), right: true),
               ],
               selected: i == s.selectedEdge,
-              background: i == s.selectedEdge ? Ui.accentLight : null,
+              background: i == s.selectedEdge ? Ui.highlightLight : null,
               onTap: () => s.selectEdge(i),
             ),
           ),

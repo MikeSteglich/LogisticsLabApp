@@ -6,7 +6,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../app_state.dart';
+import '../backend/backend.dart' show BackendException;
+import '../model/scenario.dart' show Node;
 import '../model/table_io.dart';
+import 'main_screen.dart' show askApiKey;
 import 'messages.dart';
 import 'theme.dart';
 
@@ -92,13 +95,24 @@ class _PasteDialogState extends State<_PasteDialog> {
   Future<void> _apply() async {
     final imp = _import;
     if (imp == null) return;
+    _cancelled = false;
     setState(() => _progress = (0, _check?.toLocate.length ?? 0));
-    final result = await imp.apply(
-      progress: (done, total) {
-        if (mounted) setState(() => _progress = (done, total));
-      },
-      cancelled: () => _cancelled,
-    );
+    final ImportCheck result;
+    try {
+      result = await imp.apply(
+        progress: (done, total) {
+          if (mounted) setState(() => _progress = (done, total));
+        },
+        cancelled: () => _cancelled,
+      );
+    } catch (e) {
+      // the server refused the lookup of the addresses - nothing pasted, the dialog stays open
+      if (!mounted) return;
+      setState(() => _progress = null);
+      _recheck();
+      if (await _lookupFailed(context, widget.state, e, pasted: false) && mounted) return _apply();
+      return;
+    }
     if (mounted) Navigator.pop(context, result);
   }
 
@@ -398,6 +412,12 @@ Future<void> locateAll(BuildContext context, AppState s) async {
     ),
   );
   if (ok != true || !context.mounted) return;
+  await _locate(context, s, nodes);
+}
+
+/// the coordinates of the nodes with progress and cancel - a refused API key asked for and the lookup repeated
+Future<void> _locate(BuildContext context, AppState s, List<Node> nodes) async {
+  final t = s.strings;
   final progress = ValueNotifier<(int, int)>((0, nodes.length));
   var cancelled = false;
   final dialog = showDialog<void>(
@@ -420,16 +440,26 @@ Future<void> locateAll(BuildContext context, AppState s) async {
       actions: [TextButton(onPressed: () => cancelled = true, child: Text(t('ui.geo.stop')))],
     ),
   );
-  final (found, missing) = await locateNodes(
-    s,
-    nodes,
-    progress: (done, total) => progress.value = (done, total),
-    cancelled: () => cancelled,
-  );
+  Object? error;
+  var (found, missing) = (0, <String>[]);
+  try {
+    (found, missing) = await locateNodes(
+      s,
+      nodes,
+      progress: (done, total) => progress.value = (done, total),
+      cancelled: () => cancelled,
+    );
+  } catch (e) {
+    error = e;
+  }
   if (context.mounted) Navigator.of(context, rootNavigator: true).pop();
   await dialog;
   progress.dispose();
   if (!context.mounted) return;
+  if (error != null) {
+    if (await _lookupFailed(context, s, error, pasted: null) && context.mounted) return _locate(context, s, nodes);
+    return;
+  }
   showNote(
     context,
     [
@@ -437,4 +467,26 @@ Future<void> locateAll(BuildContext context, AppState s) async {
       if (missing.isNotEmpty) t('ui.geo.allMissing', {'names': missing.take(10).join(', ')}),
     ].join(' · '),
   );
+}
+
+/// the lookup of addresses failed (server refused or not reachable): without a valid API key it is asked for -
+/// true: a new key, the lookup is repeated; any other error shown. pasted: false - nothing of the paste applied
+Future<bool> _lookupFailed(BuildContext context, AppState s, Object e, {bool? pasted}) async {
+  final t = s.strings;
+  if (!context.mounted) return false;
+  if (e is BackendException && e.httpStatus == 401 && s.backendSettings.remote) {
+    final key = await askApiKey(context, s, detail: '${t('ui.apiKey.refused')}: $e', action: 'ui.apiKey.useGeo');
+    if (key == null || !context.mounted) return false;
+    await s.setBackendSettings(s.backendSettings.copyWith(apiKey: key));
+    return context.mounted;
+  }
+  await showError(
+    context,
+    t,
+    [
+      t('ui.geo.failed', {'error': '$e'}),
+      if (pasted == false) t('ui.import.nothing'),
+    ].join('\n'),
+  );
+  return false;
 }

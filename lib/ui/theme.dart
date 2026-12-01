@@ -35,7 +35,7 @@ abstract final class Ui {
     Color(0xFFD32F2F), // red
     Color(0xFF00838F), // cyan
   ];
-  static const networkSelected = Color(0xFF1B4547); // selected edge of the network
+  static const networkSelected = Color(0xFF1B4547); // nodes of the network (transit) - border of the mark
   // colours of the roles on the map: suppliers blue (not the blue of the solution lines), customers green
   static const supplier = Color(0xFF2F6DB5);
   static const supplierDark = Color(0xFF1F4E87);

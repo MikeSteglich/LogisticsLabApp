@@ -1507,6 +1507,8 @@ class AppState extends ChangeNotifier {
       if (answer.status == 'cancelled') return; // cancelled by the user - no error
       if (answer.solution != null) {
         solutions[name] = SolutionState(answer.solution!, rev, edges, nodes);
+        // a new solution: no highlight left - neither of the solution before nor of an edge of the network
+        selectedEdge = null;
         selectedFlow = null;
         selectedRoute = null;
         highlightedNode = null;

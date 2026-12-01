@@ -288,7 +288,7 @@ class _MapViewState extends State<MapView> {
                 ? Polyline(
                     hitValue: i,
                     points: s.edgePoints(a.position, b.position),
-                    color: Ui.networkSelected,
+                    color: Ui.highlightMap, // as a connection of the solution chosen in its table
                     strokeWidth: 5,
                     borderColor: Colors.white,
                     borderStrokeWidth: 1,

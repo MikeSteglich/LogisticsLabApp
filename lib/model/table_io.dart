@@ -9,9 +9,12 @@
 /// Nodes with an address and without coordinates get the coordinates of the address (geocoding of the core).
 library;
 
+import 'dart:async';
+
 import 'package:latlong2/latlong.dart';
 
 import '../app_state.dart';
+import '../backend/backend.dart' show BackendException;
 import '../modules/modules.dart';
 import 'scenario.dart';
 import 'solution_export.dart';
@@ -811,8 +814,12 @@ Future<Map<K, LatLng>> locate<K>(
       // a server without an answer does not hold up the paste
       final hits = await s.geocode(address).timeout(const Duration(seconds: 15));
       if (hits.isNotEmpty) located[key] = hits.first.position;
-    } catch (_) {
-      // offline or no answer: as not found
+    } on TimeoutException {
+      // no answer for this address: as not found
+    } on BackendException catch (e) {
+      // a refusal of the server (API key missing or wrong, server not reachable) would hit every address - it
+      // stops the lookup and is shown instead of skipping all rows; no answer in time: as not found
+      if (e.httpStatus != 504) rethrow;
     }
     if (!located.containsKey(key)) notFound?.call(key, address);
   }

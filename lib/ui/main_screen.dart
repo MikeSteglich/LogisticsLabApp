@@ -30,7 +30,7 @@ Future<void> solve(BuildContext context, AppState s) async {
   if (!context.mounted) return;
   // a server with API keys: asked for the key, solved again with it
   if (s.lastResult == 'apiKey') {
-    final key = await _askApiKey(context, s);
+    final key = await askApiKey(context, s, detail: s.message);
     if (key == null || !context.mounted) return;
     await s.setBackendSettings(s.backendSettings.copyWith(apiKey: key));
     if (context.mounted) return solve(context, s);
@@ -263,10 +263,12 @@ class _Header extends StatelessWidget {
 }
 
 /// the API key of the server - null: cancelled
-Future<String?> _askApiKey(BuildContext context, AppState s) async {
+/// the API key of the server asked for - null: cancelled. detail: the answer of the server; action: the text of the
+/// button (solve, paste)
+Future<String?> askApiKey(BuildContext context, AppState s, {String? detail, String action = 'ui.apiKey.use'}) async {
   final key = await showDialog<String>(
     context: context,
-    builder: (c) => _ApiKeyDialog(state: s),
+    builder: (c) => _ApiKeyDialog(state: s, detail: detail, action: action),
   );
   return key == null || key.isEmpty ? null : key;
 }
@@ -274,7 +276,9 @@ Future<String?> _askApiKey(BuildContext context, AppState s) async {
 /// the field of the key in a widget of its own - it lives until the dialog is gone
 class _ApiKeyDialog extends StatefulWidget {
   final AppState state;
-  const _ApiKeyDialog({required this.state});
+  final String? detail;
+  final String action;
+  const _ApiKeyDialog({required this.state, this.detail, required this.action});
 
   @override
   State<_ApiKeyDialog> createState() => _ApiKeyDialogState();
@@ -303,7 +307,7 @@ class _ApiKeyDialogState extends State<_ApiKeyDialog> {
           children: [
             Text(t(s.backendSettings.apiKey.isEmpty ? 'ui.apiKey.needed' : 'ui.apiKey.invalid')),
             const SizedBox(height: 4),
-            Text(s.message ?? '', style: Ui.small),
+            Text(widget.detail ?? '', style: Ui.small),
             const SizedBox(height: 12),
             TextField(
               controller: _field,
@@ -316,7 +320,7 @@ class _ApiKeyDialogState extends State<_ApiKeyDialog> {
       ),
       actions: [
         TextButton(onPressed: () => Navigator.pop(context), child: Text(t('ui.cancel'))),
-        FilledButton(onPressed: () => Navigator.pop(context, _field.text.trim()), child: Text(t('ui.apiKey.use'))),
+        FilledButton(onPressed: () => Navigator.pop(context, _field.text.trim()), child: Text(t(widget.action))),
       ],
     );
   }
