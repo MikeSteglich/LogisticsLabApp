@@ -110,7 +110,7 @@
  {
   "id": "keyboard",
   "title": "Keyboard",
-  "keywords": "keyboard keys shortcut arrow keys enter",
-  "body": "- ⌘O open, ⌘S save, ⌘↩ solve, ⌘? or F1 help.\n- ↑ and ↓ change the entry in the node, edge and solution lists.\n- Enter completes an input and moves to the next field.\n\nOn Windows and Linux use Ctrl instead of ⌘."
+  "keywords": "keyboard keys shortcut hotkey arrow keys enter window",
+  "body": "- ⌘O open, ⌘S save, ⌘↩ solve, ⌘? or F1 help.\n- ⌘⇧N opens a new window (desktop app only).\n- ↑ and ↓ change the entry in the node, edge and solution lists.\n- Enter completes an input and moves to the next field.\n\nOn Windows and Linux use Ctrl instead of ⌘."
  }
 ]

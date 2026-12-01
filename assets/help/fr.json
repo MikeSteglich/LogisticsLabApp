@@ -110,7 +110,7 @@
  {
   "id": "keyboard",
   "title": "Clavier",
-  "keywords": "clavier touches raccourci flèches entrée",
-  "body": "- ⌘O ouvrir, ⌘S enregistrer, ⌘↩ résoudre, ⌘? ou F1 aide.\n- ↑ et ↓ changent l’entrée dans les listes des nœuds, des arcs et de la solution.\n- Entrée termine une saisie et passe au champ suivant.\n\nSous Windows et Linux, utilisez Ctrl au lieu de ⌘."
+  "keywords": "clavier touches raccourci hotkey flèches entrée fenêtre",
+  "body": "- ⌘O ouvrir, ⌘S enregistrer, ⌘↩ résoudre, ⌘? ou F1 aide.\n- ⌘⇧N ouvre une nouvelle fenêtre (application de bureau uniquement).\n- ↑ et ↓ changent l’entrée dans les listes des nœuds, des arcs et de la solution.\n- Entrée termine une saisie et passe au champ suivant.\n\nSous Windows et Linux, utilisez Ctrl au lieu de ⌘."
  }
 ]

@@ -110,7 +110,7 @@
  {
   "id": "keyboard",
   "title": "Tastatur",
-  "keywords": "tastatur tasten kürzel shortcut pfeiltasten enter",
-  "body": "- ⌘O öffnen, ⌘S speichern, ⌘↩ lösen, ⌘? oder F1 Hilfe.\n- ↑ und ↓ wechseln in der Knoten-, Kanten- und Lösungsliste den Eintrag.\n- Enter schließt eine Eingabe ab und springt zum nächsten Feld.\n\nUnter Windows und Linux gilt Strg statt ⌘."
+  "keywords": "tastatur tasten kürzel shortcut hotkey pfeiltasten enter fenster",
+  "body": "- ⌘O öffnen, ⌘S speichern, ⌘↩ lösen, ⌘? oder F1 Hilfe.\n- ⌘⇧N öffnet ein neues Fenster (nur in der Desktop-App).\n- ↑ und ↓ wechseln in der Knoten-, Kanten- und Lösungsliste den Eintrag.\n- Enter schließt eine Eingabe ab und springt zum nächsten Feld.\n\nUnter Windows und Linux gilt Strg statt ⌘."
  }
 ]

@@ -110,7 +110,7 @@
  {
   "id": "keyboard",
   "title": "Teclado",
-  "keywords": "teclado teclas atajo flechas intro",
-  "body": "- ⌘O abrir, ⌘S guardar, ⌘↩ resolver, ⌘? o F1 ayuda.\n- ↑ y ↓ cambian la entrada en las listas de nodos, aristas y solución.\n- Intro termina una entrada y pasa al siguiente campo.\n\nEn Windows y Linux se usa Ctrl en lugar de ⌘."
+  "keywords": "teclado teclas atajo hotkey flechas intro ventana",
+  "body": "- ⌘O abrir, ⌘S guardar, ⌘↩ resolver, ⌘? o F1 ayuda.\n- ⌘⇧N abre una ventana nueva (solo en la app de escritorio).\n- ↑ y ↓ cambian la entrada en las listas de nodos, aristas y solución.\n- Intro termina una entrada y pasa al siguiente campo.\n\nEn Windows y Linux se usa Ctrl en lugar de ⌘."
  }
 ]
